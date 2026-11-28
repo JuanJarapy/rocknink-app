@@ -12,6 +12,16 @@
     'Lettering', 'Geométrico', 'Minimalista', 'Old school', 'Dotwork', 'Color', 'Cover up', 'Piercing'];
   const STATUS = { pendiente: 'Pendiente', confirmada: 'Confirmada', rechazada: 'Rechazada', completada: 'Completada' };
   const LOGO_SVG = '<svg viewBox="0 0 108 108" aria-hidden="true"><path fill="#e11d2e" d="M54 12C54 12 28 44 28 64a26 26 0 0 0 52 0C80 44 54 12 54 12z"/><path fill="#fff" d="M59 48 45 67h9l-4 17 15-21h-9l5-15z"/></svg>';
+  // Íconos de marca: WhatsApp (globo verde con teléfono) e Instagram (cámara con degradado)
+  const WA_ICON = '<svg class="ico ico-wa" viewBox="0 0 24 24" aria-hidden="true">' +
+    '<path class="wa-b" d="M12 1.8A10.2 10.2 0 0 0 3.2 17.1L1.8 22.2l5.3-1.4A10.2 10.2 0 1 0 12 1.8z"/>' +
+    '<path class="wa-p" d="M8.3 6.7c.2-.5.5-.5.8-.5h.6c.2 0 .5 0 .7.5l.9 2.1c.1.2.1.5-.1.7l-.5.7c-.2.2-.3.4-.1.7.5.9 1.2 1.7 2 2.4.9.7 1.6 1 1.9 1.1.3.1.5.1.6-.1l.8-1c.2-.3.4-.3.7-.2l2 1c.3.1.5.2.6.4.1.2.1 1-.2 1.8-.4.8-1.8 1.6-2.5 1.6-.7.1-1.4.3-4.5-.9-3.7-1.5-6.1-5.3-6.3-5.5-.2-.3-1.5-2-1.5-3.8 0-1.8.9-2.6 1.3-3z"/></svg>';
+  const IG_ICON = '<svg class="ico ico-ig" viewBox="0 0 24 24" aria-hidden="true"><defs>' +
+    '<radialGradient id="igGrad" cx="28%" cy="108%" r="140%"><stop offset="0" stop-color="#fdd76c"/><stop offset=".1" stop-color="#fdd76c"/>' +
+    '<stop offset=".45" stop-color="#f6463c"/><stop offset=".65" stop-color="#d6249f"/><stop offset="1" stop-color="#4f5bd5"/></radialGradient></defs>' +
+    '<rect x="1.5" y="1.5" width="21" height="21" rx="6" fill="url(#igGrad)"/>' +
+    '<rect x="5.8" y="5.8" width="12.4" height="12.4" rx="3.8" fill="none" stroke="#fff" stroke-width="1.9"/>' +
+    '<circle cx="12" cy="12" r="3.1" fill="none" stroke="#fff" stroke-width="1.9"/><circle cx="16.4" cy="7.6" r="1.05" fill="#fff"/></svg>';
 
   // ---------- utilidades ----------
   const $ = (s, r) => (r || document).querySelector(s);
@@ -211,9 +221,9 @@
     setHeader(a.name, true);
     const hello = 'Hola ' + a.name + '! Vi tu perfil en ' + APP + ' y quiero consultar por un tatuaje.';
     const contact = [];
-    if (a.whatsapp) contact.push('<li><a target="_blank" rel="noopener" href="' + esc(waLink(a.whatsapp, hello)) + '">💬 ' + esc(a.whatsapp) + '</a></li>');
+    if (a.whatsapp) contact.push('<li><a target="_blank" rel="noopener" href="' + esc(waLink(a.whatsapp, hello)) + '">' + WA_ICON + ' ' + esc(a.whatsapp) + '</a></li>');
     if (a.phone) contact.push('<li><a href="' + esc(telHref(a.phone)) + '">📞 ' + esc(a.phone) + '</a></li>');
-    if (a.instagram) contact.push('<li><a target="_blank" rel="noopener" href="' + esc(igLink(a.instagram)) + '">📷 ' + esc(a.instagram) + '</a></li>');
+    if (a.instagram) contact.push('<li><a target="_blank" rel="noopener" href="' + esc(igLink(a.instagram)) + '">' + IG_ICON + ' ' + esc(a.instagram) + '</a></li>');
     if (a.facebook) contact.push('<li><a target="_blank" rel="noopener" href="' + esc(fbLink(a.facebook)) + '">👍 ' + esc(a.facebook) + '</a></li>');
     if (a.email) contact.push('<li><a href="mailto:' + esc(a.email) + '">✉️ ' + esc(a.email) + '</a></li>');
     const hasLoc = (a.lat && a.lng) || a.address;
@@ -224,9 +234,9 @@
       '<div class="tags center">' + styleList(a).map(s => '<span class="tag">' + esc(s) + '</span>').join('') + '</div></div>' +
       '<a class="btn primary block" href="#/reservar/' + encodeURIComponent(a.id) + '">📅 Reservar turno</a>' +
       '<div class="actions">' +
-      (a.whatsapp ? '<a class="act" target="_blank" rel="noopener" href="' + esc(waLink(a.whatsapp, hello)) + '"><span>💬</span>WhatsApp</a>' : '') +
+      (a.whatsapp ? '<a class="act" target="_blank" rel="noopener" href="' + esc(waLink(a.whatsapp, hello)) + '">' + WA_ICON + 'WhatsApp</a>' : '') +
       (a.phone ? '<a class="act" href="' + esc(telHref(a.phone)) + '"><span>📞</span>Llamar</a>' : '') +
-      (a.instagram ? '<a class="act" target="_blank" rel="noopener" href="' + esc(igLink(a.instagram)) + '"><span>📷</span>Instagram</a>' : '') +
+      (a.instagram ? '<a class="act" target="_blank" rel="noopener" href="' + esc(igLink(a.instagram)) + '">' + IG_ICON + 'Instagram</a>' : '') +
       (hasLoc ? '<a class="act" target="_blank" rel="noopener" href="' + esc(mapsLink(a)) + '"><span>📍</span>Cómo llegar</a>' : '') +
       '</div>' +
       '<div class="tabs"><button class="tab on" data-t="works">📸 Trabajos (' + media.length + ')</button><button class="tab" data-t="info">ℹ️ Información</button></div>' +
@@ -302,7 +312,7 @@
           (d.body_part ? 'Zona: ' + d.body_part + '\n' : '') + 'Tamaño: ' + d.size + '\nIdea: ' + d.description;
         view.innerHTML = '<div class="success"><div class="big">✅</div><h2>¡Solicitud enviada!</h2>' +
           '<p class="muted">' + esc(a.name) + ' recibirá tu pedido y te contactará para confirmar el turno.</p>' +
-          (a.whatsapp ? '<a class="btn wa block" target="_blank" rel="noopener" href="' + esc(waLink(a.whatsapp, msg)) + '">💬 Avisar también por WhatsApp</a>' : '') +
+          (a.whatsapp ? '<a class="btn wa block" target="_blank" rel="noopener" href="' + esc(waLink(a.whatsapp, msg)) + '">' + WA_ICON + ' Avisar también por WhatsApp</a>' : '') +
           '<a class="btn block" href="#/">Volver al inicio</a></div>' + credit();
         window.scrollTo(0, 0);
       } catch (err) {
@@ -327,7 +337,7 @@
       '<label>Contraseña *<input name="password" type="password" minlength="6" required autocomplete="' + (reg ? 'new-password' : 'current-password') + '" placeholder="Mínimo 6 caracteres"></label>' +
       (reg ? '<label>Repetir contraseña *<input name="password2" type="password" minlength="6" required autocomplete="new-password"></label>' : '') +
       '<button class="btn primary block" type="submit">' + (reg ? '🤘 Crear mi cuenta gratis' : 'Ingresar') + '</button></form>' +
-      (reg ? '<ul class="benefits"><li>📸 Sube fotos y videos de tus trabajos</li><li>📍 Muestra la ubicación de tu local</li><li>🎨 Agrega tu logo y tus estilos</li><li>📅 Recibe solicitudes de reserva</li><li>💬 Contacta a tus clientes por WhatsApp</li></ul>'
+      (reg ? '<ul class="benefits"><li>📸 Sube fotos y videos de tus trabajos</li><li>📍 Muestra la ubicación de tu local</li><li>🎨 Agrega tu logo y tus estilos</li><li>📅 Recibe solicitudes de reserva</li><li>' + WA_ICON + ' Contacta a tus clientes por WhatsApp</li></ul>'
         : '<p class="muted small center" style="margin-top:14px">¿Primera vez? Toca <b>Registrarme</b>.</p>') + credit();
     $('.seg').onclick = e => { const b = e.target.closest('button'); if (b) viewAuth(b.dataset.m); };
     $('#af').onsubmit = async e => {
@@ -604,7 +614,7 @@
           (b.status === 'pendiente'
             ? '<button class="btn primary" data-act="confirmada" data-id="' + esc(b.id) + '">✅ Confirmar</button><button class="btn" data-act="rechazada" data-id="' + esc(b.id) + '">❌ Rechazar</button>' : '') +
           (b.status === 'confirmada' ? '<button class="btn" data-act="completada" data-id="' + esc(b.id) + '">🏁 Completada</button>' : '') +
-          '<a class="btn wa" target="_blank" rel="noopener" href="' + esc(waLink(b.client_phone, confirmMsg)) + '">💬 WhatsApp</a>' +
+          '<a class="btn wa" target="_blank" rel="noopener" href="' + esc(waLink(b.client_phone, confirmMsg)) + '">' + WA_ICON + ' WhatsApp</a>' +
           '<a class="btn" href="' + esc(telHref(b.client_phone)) + '">📞 Llamar</a>' +
           '</div><p class="muted small" style="margin-top:8px">Recibida: ' + esc(String(b.created_at || '').slice(0, 16).replace('T', ' ')) + '</p></div>';
       }).join('') : '<div class="empty small">No hay reservas en esta lista.</div>') + '</div>' + credit();

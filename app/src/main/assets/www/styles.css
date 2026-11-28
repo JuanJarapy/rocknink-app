@@ -198,6 +198,14 @@ img, video { display: block; max-width: 100%; }
 .contact li:last-child { border-bottom: 0; }
 .contact a, .contact span { display: flex; gap: 10px; padding: 11px 0; word-break: break-word; }
 
+/* ---------- Íconos de WhatsApp e Instagram ---------- */
+.ico { width: 1.3em; height: 1.3em; flex: none; display: inline-block; vertical-align: -.28em; }
+.ico-wa .wa-b { fill: var(--wa-bubble, #25d366); }
+.ico-wa .wa-p { fill: var(--wa-phone, #fff); }
+.act .ico { width: 28px; height: 28px; margin-bottom: 1px; }
+.contact a { align-items: center; }
+.btn.wa { --wa-bubble: #fff; --wa-phone: #1faa52; }
+
 /* ---------- Lightbox ---------- */
 #lightbox {
   position: fixed; inset: 0; z-index: 60; background: rgba(0, 0, 0, .95);
