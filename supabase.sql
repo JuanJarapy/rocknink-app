@@ -9,7 +9,7 @@
 -- ---------- Tatuadores ----------
 create table if not exists public.artists (
   id          uuid primary key references auth.users(id) on delete cascade,
-  name        text not null,
+  name        text,
   studio      text,
   city        text,
   bio         text,
@@ -91,6 +91,15 @@ create policy "bookings: el tatuador ve las suyas" on public.bookings
 drop policy if exists "bookings: el tatuador actualiza las suyas" on public.bookings;
 create policy "bookings: el tatuador actualiza las suyas" on public.bookings
   for update to authenticated using (auth.uid() = artist_id) with check (auth.uid() = artist_id);
+
+-- ---------- Permisos de acceso a las tablas ----------
+-- (Las reglas de arriba siguen decidiendo QUIÉN puede ver o cambiar cada fila)
+grant usage on schema public to anon, authenticated;
+grant select on public.artists, public.media to anon, authenticated;
+grant insert, update on public.artists to authenticated;
+grant insert, delete on public.media to authenticated;
+grant insert on public.bookings to anon, authenticated;
+grant select, update on public.bookings to authenticated;
 
 -- ---------- Almacenamiento de fotos, videos y logos ----------
 insert into storage.buckets (id, name, public, file_size_limit)
