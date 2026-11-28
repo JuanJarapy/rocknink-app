@@ -5,6 +5,9 @@ on:
     branches: [main, master]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -17,6 +20,22 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+
+      - name: Crear llave de firma (solo la primera vez)
+        run: |
+          if [ ! -f app/release.keystore ]; then
+            keytool -genkeypair -keystore app/release.keystore -alias rocknink \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass rocknink2026 -keypass rocknink2026 \
+              -dname "CN=Rock n Ink, O=Rock n Roll Tattoo Studio, C=PY"
+            git config user.name "github-actions"
+            git config user.email "github-actions@users.noreply.github.com"
+            git add app/release.keystore
+            git commit -m "Agregar llave de firma fija de la app"
+            git push
+          else
+            echo "La llave de firma ya existe, se reutiliza."
+          fi
 
       - name: Preparar Android SDK
         run: |
