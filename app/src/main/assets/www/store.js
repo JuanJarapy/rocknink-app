@@ -76,6 +76,9 @@ window.Store = (function () {
       return { id: u.id, email };
     },
     logout() { writeJSON('rn_session', null); },
+    async resetPassword() {
+      throw new Error('Recuperar la contraseña funciona solo con el modo nube activo.');
+    },
     async listArtists() {
       return (await L.all('artists')).filter(a => a.name).sort((a, b) => a.name.localeCompare(b.name));
     },
@@ -153,7 +156,11 @@ window.Store = (function () {
       });
     } catch (e) { throw new Error(translate(e.message)); }
     const j = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(translate(j.error_description || j.msg || j.message || j.error));
+    if (!r.ok) {
+      const err = new Error(translate(j.error_description || j.msg || j.message || j.error));
+      err.auth = r.status >= 400 && r.status < 500; // el servidor rechazó la sesión (no es falta de internet)
+      throw err;
+    }
     return j;
   }
   function saveSession(j) {
@@ -166,20 +173,31 @@ window.Store = (function () {
     writeJSON('sb_session', s);
     return s;
   }
+  // Renueva la sesión una sola vez aunque varias pantallas la pidan a la vez,
+  // y solo la cierra si el servidor la rechaza (no por falta de internet).
+  let refreshing = null;
   async function token() {
-    let s = readJSON('sb_session');
+    const s = readJSON('sb_session');
     if (!s) return null;
-    if (s.expires_at - 60 < Date.now() / 1000) {
-      try { s = saveSession(await authCall('token?grant_type=refresh_token', { refresh_token: s.refresh_token })); }
-      catch (e) { writeJSON('sb_session', null); return null; }
+    if (s.expires_at - 60 >= Date.now() / 1000) return s.access_token;
+    if (!refreshing) {
+      refreshing = authCall('token?grant_type=refresh_token', { refresh_token: s.refresh_token })
+        .then(saveSession)
+        .catch(e => {
+          const now = readJSON('sb_session');
+          if (e.auth && now && now.refresh_token === s.refresh_token) writeJSON('sb_session', null);
+          return null;
+        })
+        .finally(() => { refreshing = null; });
     }
-    return s && s.access_token;
+    const ns = await refreshing;
+    return ns ? ns.access_token : null;
   }
   async function api(path, opts) {
     opts = opts || {};
     const t = await token();
     const isBlob = opts.body instanceof Blob;
-    const headers = Object.assign({ apikey: key, Authorization: 'Bearer ' + (t || key) },
+    const headers = Object.assign({ apikey: key }, (t || !/^sb_/.test(key)) ? { Authorization: 'Bearer ' + (t || key) } : {},
       opts.body && !isBlob ? { 'Content-Type': 'application/json' } : {}, opts.headers || {});
     let r;
     try {
@@ -210,6 +228,10 @@ window.Store = (function () {
       return { id: s.id, email: s.email };
     },
     logout() { writeJSON('sb_session', null); },
+    // Envía el correo de "restablecer contraseña" con enlace a la página web
+    async resetPassword(email, redirectTo) {
+      await authCall('recover?redirect_to=' + encodeURIComponent(redirectTo), { email: email.trim() });
+    },
     listArtists: () => api('/rest/v1/artists?select=*&name=not.is.null&order=name.asc'),
     getArtist: (id) => api('/rest/v1/artists?select=*&id=eq.' + enc(id)).then(r => (r && r[0]) || null),
     async saveArtist(data) {
