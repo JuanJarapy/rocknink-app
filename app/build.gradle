@@ -14,12 +14,22 @@ android {
         versionName "1.0"
     }
 
+    // Llave de firma FIJA: así cada APK nuevo se instala encima del anterior
+    // sin desinstalar, y la app no pierde la sesión ni los datos guardados.
+    // La crea GitHub automáticamente la primera vez (ver .github/workflows).
+    signingConfigs {
+        release {
+            storeFile file('release.keystore')
+            storePassword 'rocknink2026'
+            keyAlias 'rocknink'
+            keyPassword 'rocknink2026'
+        }
+    }
+
     buildTypes {
         release {
             minifyEnabled false
-            // Para publicar en Play Store se debe firmar con tu propia clave.
-            // Aquí se usa la clave de prueba para que el APK se pueda instalar directo.
-            signingConfig signingConfigs.debug
+            signingConfig file('release.keystore').exists() ? signingConfigs.release : signingConfigs.debug
         }
     }
 
