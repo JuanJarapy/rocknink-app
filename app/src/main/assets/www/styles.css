@@ -253,6 +253,11 @@ img, video { display: block; max-width: 100%; }
   padding: 11px; border-radius: 9px; cursor: pointer; font-family: inherit;
 }
 .seg button.on { background: var(--accent); color: #fff; }
+.link-btn {
+  display: block; width: 100%; margin-top: 14px; padding: 10px; border: 0; background: transparent;
+  color: var(--gold); font-size: 15px; font-weight: 600; font-family: inherit; cursor: pointer; text-align: center;
+}
+.link-btn:active { opacity: .7; }
 .benefits { list-style: none; padding: 0; margin: 18px 0 0; display: grid; gap: 8px; color: #d6d6dc; font-size: 14.5px; }
 
 /* ---------- Dashboard ---------- */

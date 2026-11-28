@@ -324,6 +324,34 @@
   // =============================================================
   //  PANTALLA: Ingresar / Registrarse (tatuador)
   // =============================================================
+  // PANTALLA: Olvidé mi contraseña
+  function viewForgot(prefill) {
+    setHeader('Recuperar contraseña', false);
+    view.innerHTML =
+      '<div class="brand">' + LOGO_SVG + '<h2>¿Olvidaste tu contraseña?</h2>' +
+      '<p class="muted">Escribe el correo con el que te registraste y te enviaremos un enlace para crear una contraseña nueva.</p></div>' +
+      '<form id="ff" class="form">' +
+      '<label>Email *<input name="email" type="email" required autocomplete="email" value="' + esc(prefill || '') + '"></label>' +
+      '<button class="btn primary block" type="submit">📧 Enviarme el enlace</button></form>' +
+      '<button type="button" class="link-btn" id="backLogin">‹ Volver a Ingresar</button>' + credit();
+    $('#backLogin').onclick = () => viewAuth('login');
+    $('#ff').onsubmit = async e => {
+      e.preventDefault();
+      const email = e.target.email.value.trim();
+      if (!email) { toast('Escribe tu correo', 'err'); return; }
+      const btn = $('button[type=submit]', e.target);
+      busy(btn, true, 'Enviando…');
+      try {
+        await Store.resetPassword(email, CFG.RESET_URL || 'https://juanjarapy.github.io/rocknink-app/restablecer.html');
+        view.innerHTML = '<div class="success"><div class="big">📧</div><h2>Revisa tu correo</h2>' +
+          '<p class="muted">Si <b>' + esc(email) + '</b> está registrado, te llegará un enlace en unos minutos. Revisa también la carpeta de <b>spam</b>.</p>' +
+          '<p class="muted">Abre el enlace, crea tu contraseña nueva y vuelve aquí para ingresar.</p>' +
+          '<button class="btn primary block" id="goLogin">Ir a Ingresar</button></div>' + credit();
+        $('#goLogin').onclick = () => viewAuth('login');
+      } catch (err) { busy(btn, false); toast(err.message, 'err'); }
+    };
+  }
+
   function viewAuth(mode) {
     mode = mode || 'login';
     setHeader('Mi Estudio', false);
@@ -338,8 +366,10 @@
       (reg ? '<label>Repetir contraseña *<input name="password2" type="password" minlength="6" required autocomplete="new-password"></label>' : '') +
       '<button class="btn primary block" type="submit">' + (reg ? '🤘 Crear mi cuenta gratis' : 'Ingresar') + '</button></form>' +
       (reg ? '<ul class="benefits"><li>📸 Sube fotos y videos de tus trabajos</li><li>📍 Muestra la ubicación de tu local</li><li>🎨 Agrega tu logo y tus estilos</li><li>📅 Recibe solicitudes de reserva</li><li>' + WA_ICON + ' Contacta a tus clientes por WhatsApp</li></ul>'
-        : '<p class="muted small center" style="margin-top:14px">¿Primera vez? Toca <b>Registrarme</b>.</p>') + credit();
+        : '<button type="button" class="link-btn" id="forgot">🔑 ¿Olvidaste tu contraseña?</button>' +
+          '<p class="muted small center" style="margin-top:6px">¿Primera vez? Toca <b>Registrarme</b>.</p>') + credit();
     $('.seg').onclick = e => { const b = e.target.closest('button'); if (b) viewAuth(b.dataset.m); };
+    if (!reg) $('#forgot').onclick = () => viewForgot($('#af').email.value);
     $('#af').onsubmit = async e => {
       e.preventDefault();
       const d = Object.fromEntries(new FormData(e.target).entries());
