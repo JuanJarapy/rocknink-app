@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0e0e10">
+  <title>Nueva contraseña · Rock n' Ink</title>
+  <style>
+    :root {
+      --bg: #0e0e10; --card: #18181c; --card2: #202026; --line: #2c2c33;
+      --text: #f3f3f5; --muted: #9b9ba6; --accent: #e11d2e; --gold: #f5b400; --ok: #22c55e; --err: #ff5a68;
+      color-scheme: dark;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; background: radial-gradient(circle at 50% 0%, #2a0c10, var(--bg) 60%);
+      color: var(--text); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 16px;
+      display: flex; align-items: center; justify-content: center; padding: 24px 16px;
+    }
+    main { width: 100%; max-width: 400px; }
+    .logo { display: block; width: 76px; height: 76px; margin: 0 auto 6px; }
+    h1 { text-align: center; font-size: 24px; margin: 4px 0 6px; }
+    p { margin: 6px 0; line-height: 1.45; }
+    .muted { color: var(--muted); text-align: center; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 20px; margin-top: 18px; }
+    form { display: flex; flex-direction: column; gap: 12px; }
+    label { display: flex; flex-direction: column; gap: 5px; font-size: 14px; font-weight: 600; color: #d6d6dc; }
+    input {
+      font: inherit; color: var(--text); background: var(--card2); border: 1px solid var(--line);
+      border-radius: 12px; padding: 13px 14px; outline: none;
+    }
+    input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(225, 29, 46, .25); }
+    .show { display: flex; align-items: center; gap: 8px; font-weight: 500; color: var(--muted); flex-direction: row; }
+    button {
+      font: inherit; font-weight: 700; min-height: 50px; border: 0; border-radius: 12px; cursor: pointer;
+      background: var(--accent); color: #fff; margin-top: 4px;
+    }
+    button:focus-visible, input:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+    button[disabled] { opacity: .6; }
+    .msg { text-align: center; }
+    .big { font-size: 52px; text-align: center; }
+    .err { color: var(--err); font-weight: 600; text-align: center; min-height: 1.2em; }
+    .credit { text-align: center; color: var(--muted); font-size: 12px; margin-top: 24px; }
+    .credit b { color: var(--text); }
+  </style>
+</head>
+<body>
+<main>
+  <svg class="logo" viewBox="0 0 108 108" aria-hidden="true">
+    <path fill="#e11d2e" d="M54 12C54 12 28 44 28 64a26 26 0 0 0 52 0C80 44 54 12 54 12z"/>
+    <path fill="#fff" d="M59 48 45 67h9l-4 17 15-21h-9l5-15z"/>
+  </svg>
+  <h1>Rock n' Ink</h1>
+  <div class="card" id="box"><p class="muted">Cargando…</p></div>
+  <p class="credit">Desarrollado por <b>Juan Jara</b>, Rock n' Roll Tattoo Studio</p>
+</main>
+
+<script>
+  // ====== Datos de tu proyecto Supabase (los mismos de config.js de la app) ======
+  var SUPABASE_URL = "https://mxbeulottcblysffogtu.supabase.co";
+  var SUPABASE_KEY = "sb_publishable_mEw9UReTZOkbBLdq3dK3ww_E5oeecUn";   // la Publishable key (sb_publishable_...)
+  // ================================================================================
+
+  var box = document.getElementById('box');
+  var hash = new URLSearchParams(location.hash.replace(/^#/, ''));
+  var query = new URLSearchParams(location.search);
+  var token = hash.get('access_token');
+  var type = hash.get('type');
+  var error = hash.get('error_description') || query.get('error_description');
+
+  // Quita el código secreto de la barra de direcciones
+  if (location.hash) history.replaceState(null, '', location.pathname);
+
+  function show(html) { box.innerHTML = html; }
+  function translate(m) {
+    m = String(m || '');
+    if (/different from the old/i.test(m)) return 'La contraseña nueva debe ser distinta a la anterior.';
+    if (/at least|should be/i.test(m)) return 'La contraseña debe tener al menos 6 caracteres.';
+    if (/expired|invalid|jwt/i.test(m)) return 'El enlace venció. Pide uno nuevo desde la app.';
+    if (/fetch|network/i.test(m)) return 'Sin conexión a internet. Intenta de nuevo.';
+    return m || 'Ocurrió un error. Intenta de nuevo.';
+  }
+
+  if (error) {
+    show('<div class="big">⏰</div><p class="msg"><b>Este enlace ya no sirve.</b></p>' +
+      '<p class="muted">Puede que haya vencido o que ya lo hayas usado. Abre la app, toca <b>¿Olvidaste tu contraseña?</b> y pide uno nuevo.</p>');
+  } else if (!token || type !== 'recovery') {
+    show('<div class="big">📧</div><p class="msg"><b>Abre esta página desde el correo.</b></p>' +
+      '<p class="muted">En la app toca <b>Mi Estudio → ¿Olvidaste tu contraseña?</b> y te enviaremos un enlace a tu correo.</p>');
+  } else {
+    show('<p class="msg"><b>Crea tu contraseña nueva</b></p>' +
+      '<form id="f">' +
+      '<label for="p1">Contraseña nueva<input id="p1" type="password" minlength="6" required autocomplete="new-password" placeholder="Mínimo 6 caracteres"></label>' +
+      '<label for="p2">Repetir contraseña<input id="p2" type="password" minlength="6" required autocomplete="new-password"></label>' +
+      '<label class="show"><input id="sh" type="checkbox"> Mostrar contraseña</label>' +
+      '<p class="err" id="e"></p>' +
+      '<button type="submit" id="b">Guardar contraseña</button></form>');
+    var f = document.getElementById('f'), p1 = document.getElementById('p1'), p2 = document.getElementById('p2');
+    var e = document.getElementById('e'), b = document.getElementById('b');
+    document.getElementById('sh').onchange = function () { p1.type = p2.type = this.checked ? 'text' : 'password'; };
+    f.onsubmit = function (ev) {
+      ev.preventDefault();
+      e.textContent = '';
+      if (p1.value.length < 6) { e.textContent = 'La contraseña debe tener al menos 6 caracteres.'; return; }
+      if (p1.value !== p2.value) { e.textContent = 'Las contraseñas no coinciden.'; return; }
+      b.disabled = true; b.textContent = 'Guardando…';
+      fetch(SUPABASE_URL + '/auth/v1/user', {
+        method: 'PUT',
+        headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password: p1.value })
+      }).then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (j) {
+          if (!r.ok) throw new Error(j.msg || j.message || j.error_description || j.error);
+        });
+      }).then(function () {
+        show('<div class="big">✅</div><p class="msg"><b>¡Contraseña cambiada!</b></p>' +
+          '<p class="muted">Vuelve a la app <b>Rock n\' Ink</b> e ingresa con tu correo y tu contraseña nueva. Ya puedes cerrar esta página.</p>');
+      }).catch(function (err) {
+        b.disabled = false; b.textContent = 'Guardar contraseña';
+        e.textContent = translate(err.message);
+      });
+    };
+  }
+</script>
+</body>
+</html>
