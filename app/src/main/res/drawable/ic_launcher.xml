@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ícono de la app: gota de tinta con rayo -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#0e0e10"
+        android:pathData="M54,0 A54,54 0 1,1 53.99,0 Z" />
+    <path
+        android:fillColor="#e11d2e"
+        android:pathData="M54,16 C54,16 31,45 31,63 A23,23 0 0,0 77,63 C77,45 54,16 54,16 Z" />
+    <path
+        android:fillColor="#ffffff"
+        android:pathData="M58.5,49 L46,66 L54,66 L50.5,81 L64,62 L56,62 L60.5,49 Z" />
+</vector>

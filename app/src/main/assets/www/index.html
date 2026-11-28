@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0e0e10">
+  <meta name="author" content="Juan Jara, Rock n' Roll Tattoo Studio">
+  <title>Rock n' Ink</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Pantalla de bienvenida -->
+  <div id="splash">
+    <svg class="splash-logo" viewBox="0 0 108 108" aria-hidden="true">
+      <path fill="#e11d2e" d="M54 12C54 12 28 44 28 64a26 26 0 0 0 52 0C80 44 54 12 54 12z"/>
+      <path fill="#fff" d="M59 48 45 67h9l-4 17 15-21h-9l5-15z"/>
+    </svg>
+    <h1 id="splash-name">Rock n' Ink</h1>
+    <p class="splash-sub">Tatuadores · Trabajos · Reservas</p>
+    <p class="splash-credit">Desarrollado por <b>Juan Jara</b><br>Rock n' Roll Tattoo Studio</p>
+  </div>
+
+  <header id="topbar">
+    <button id="back" class="icon-btn" aria-label="Volver" hidden>‹</button>
+    <h1 id="title">Rock n' Ink</h1>
+  </header>
+
+  <main id="view"></main>
+
+  <nav id="nav">
+    <a href="#/" data-nav="explore"><span class="ni">🔍</span><span>Explorar</span></a>
+    <a href="#/reservas" data-nav="bookings"><span class="ni">📅</span><span>Reservas</span><i id="badge" hidden></i></a>
+    <a href="#/estudio" data-nav="studio"><span class="ni">🎨</span><span>Mi Estudio</span></a>
+    <a href="#/acerca" data-nav="about"><span class="ni">🤘</span><span>Info</span></a>
+  </nav>
+
+  <div id="lightbox" hidden></div>
+  <div id="toast" class="toast" role="status"></div>
+
+  <script src="config.js"></script>
+  <script src="store.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
